@@ -43,7 +43,13 @@ interactive login flow. Confirm that `tailscale status` works before installatio
 
 ## Installation
 
-Install from this checkout:
+Install and enable the plugin:
+
+```bash
+omarchy plugin add https://github.com/7ang0n1n3/omascale-ng.git --enable
+```
+
+Alternatively, install manually from this checkout:
 
 ```bash
 mkdir -p ~/.config/omarchy/plugins/omascale-ng/bin
