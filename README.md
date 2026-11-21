@@ -3,7 +3,13 @@
 A native Omarchy status bar widget and interactive network control panel for Tailscale. Replaces basic on/off toggles with full routing management, exit node selection, peer discovery, latency pinging, and telemetry.
 
 <p align="center">
-  <img src="preview.png" alt="omascale-ng Control Panel Preview" width="520"/>
+  <strong>Tailscale</strong><br>
+  <img src="preview.png" alt="Tailscale tab with exit node routing and peer devices" width="480"/>
+</p>
+
+<p align="center">
+  <strong>Wi-Fi</strong><br>
+  <img src="preview-wifi.png" alt="Wi-Fi tab with autoconnect and trusted network rules" width="480"/>
 </p>
 
 ---
@@ -41,7 +47,7 @@ Install from this checkout:
 
 ```bash
 mkdir -p ~/.config/omarchy/plugins/omascale-ng/bin
-cp manifest.json Panel.qml OmaScaleNgIcon.qml icon.png preview.png README.md LICENSE \
+cp manifest.json Panel.qml OmaScaleNgIcon.qml icon.png preview.png preview-wifi.png README.md LICENSE \
   ~/.config/omarchy/plugins/omascale-ng/
 install -m 755 bin/omascale-ng ~/.config/omarchy/plugins/omascale-ng/bin/
 omarchy shell shell rescanPlugins
@@ -51,7 +57,10 @@ omarchy plugin enable omascale-ng
 The plugin ID and IPC target are `omascale-ng`. Settings and runtime state use
 `~/.local/state/omarchy/omascale-ng/`.
 
-Click the bar widget to open the panel. You can also control it through shell IPC:
+Click the bar widget to open the panel. The **Tailscale** tab contains connection,
+exit node, search, and peer controls. The **Wi-Fi** tab contains network automation
+and saved rules. Tabs stay visible while their content scrolls.
+You can also control the panel through shell IPC:
 
 ```bash
 omarchy shell omascale-ng toggle
@@ -123,7 +132,7 @@ Configurable via Omarchy shell settings or `~/.config/omarchy/shell.json`:
 
 ### Wi-Fi automation
 
-Open the omascale-ng panel and find **Wi-Fi Automation**. Choose **Autoconnect network**
+Open the omascale-ng panel, select the **Wi-Fi** tab, and find **Wi-Fi Automation**. Choose **Autoconnect network**
 or **Trusted network (disconnect)**, then choose **Add current Wi-Fi** or enter a
 network name and click **Add**. Turn on the switch to enable automation.
 Use **Remove** to delete a saved network. Names match exactly, including case and spaces.

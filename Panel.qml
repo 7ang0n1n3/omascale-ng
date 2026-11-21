@@ -4,6 +4,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 
 Panel {
@@ -41,9 +42,9 @@ Panel {
   readonly property string helper: Qt.resolvedUrl("bin/omascale-ng").toString().replace("file://", "")
 
   // Theme & Styling
-  readonly property color foreground: bar ? bar.foreground : Color.foreground
-  readonly property color accent: Color.accent
-  readonly property color urgent: bar ? bar.urgent : Color.urgent
+  readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
+  readonly property color accent: Commons.Color.accent
+  readonly property color urgent: bar ? bar.urgent : Commons.Color.urgent
   readonly property color successColor: "#4EBA6F"
   readonly property color dim: Qt.darker(foreground, 1.6)
   readonly property color subtleBg: Qt.rgba(foreground.r, foreground.g, foreground.b, 0.08)
@@ -76,6 +77,8 @@ Panel {
   property var wifi: ({ enabled: false, networks: [], current_networks: [] })
   property string helperError: ""
   property var helperQueue: []
+
+  property int activeTab: 0 // 0: Tailscale, 1: Wi-Fi
 
   // Interactive View Filter State
   property string searchQuery: ""
@@ -330,16 +333,64 @@ Panel {
     open: root.opened
     focusTarget: keyCatcher
     contentWidth: panel.fittedContentWidth(Style.space(480))
-    contentHeight: panel.fittedContentHeight(menuCol.implicitHeight + Style.space(24), Style.space(580))
+    contentHeight: panel.fittedContentHeight(menuCol.implicitHeight + panelTabs.implicitHeight + Style.space(32), Style.space(580))
 
     PanelKeyCatcher {
       id: keyCatcher
       anchors.fill: parent
       onCloseRequested: root.close()
       onTabRequested: function(direction) { root.switchPanel(direction) }
+      onMoveRequested: function(dx, dy) {
+        if (dx !== 0) panelTabs.setCurrentIndex(Math.max(0, Math.min(1, root.activeTab + dx)))
+      }
+
+      ColumnLayout {
+        anchors.fill: parent
+        spacing: Style.space(8)
+
+        TabBar {
+          id: panelTabs
+          Layout.fillWidth: true
+          currentIndex: root.activeTab
+          onCurrentIndexChanged: {
+            root.activeTab = currentIndex
+            panelScroll.contentY = 0
+          }
+          spacing: Style.space(4)
+          background: Item {}
+
+          Repeater {
+            model: ["Tailscale", "Wi-Fi"]
+            TabButton {
+              id: tabButton
+              required property string modelData
+              text: modelData
+              implicitHeight: Style.space(32)
+              background: Rectangle {
+                radius: 6
+                color: tabButton.checked ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.18)
+                                         : (tabButton.hovered ? root.subtleBg : root.cardBg)
+                border.width: 1
+                border.color: tabButton.checked || tabButton.activeFocus ? root.accent : root.borderCol
+              }
+              contentItem: Text {
+                text: tabButton.text
+                textFormat: Text.PlainText
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.caption
+                font.bold: tabButton.checked
+                color: tabButton.checked ? root.accent : root.foreground
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+              }
+            }
+          }
+        }
 
       Flickable {
-        anchors.fill: parent
+        id: panelScroll
+        Layout.fillWidth: true
+        Layout.fillHeight: true
         contentWidth: width
         contentHeight: menuCol.implicitHeight
         clip: true
@@ -350,8 +401,20 @@ Panel {
           width: parent.width
           spacing: Style.space(10)
 
+          Text {
+            width: parent.width
+            visible: root.activeTab === 0 && text.length > 0
+            text: root.helperError
+            textFormat: Text.PlainText
+            wrapMode: Text.Wrap
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.caption
+            color: root.urgent
+          }
+
           // 1. Host Hero Card
           Rectangle {
+            visible: root.activeTab === 0
             width: parent.width
             implicitHeight: heroCol.implicitHeight + Style.space(16)
             color: root.cardBg
@@ -620,6 +683,7 @@ Panel {
           }
 
           Rectangle {
+            visible: root.activeTab === 1
             width: parent.width
             implicitHeight: wifiCol.implicitHeight + Style.space(20)
             color: root.cardBg
@@ -773,6 +837,7 @@ Panel {
 
           // 2. Exit Node Routing Card
           Rectangle {
+            visible: root.activeTab === 0
             width: parent.width
             implicitHeight: exitCol.implicitHeight + Style.space(16)
             color: root.cardBg
@@ -951,6 +1016,7 @@ Panel {
 
           // 3. Search & Peer Filter Header
           RowLayout {
+            visible: root.activeTab === 0
             width: parent.width
             spacing: Style.space(6)
 
@@ -1017,6 +1083,7 @@ Panel {
 
           // Filter Chips (All, Online, Exit Nodes, Offline)
           RowLayout {
+            visible: root.activeTab === 0
             width: parent.width
             spacing: Style.space(4)
 
@@ -1064,6 +1131,7 @@ Panel {
 
           // 4. Peer Directory List
           Column {
+            visible: root.activeTab === 0
             id: peerColumn
             width: parent.width
             spacing: Style.space(6)
@@ -1299,6 +1367,7 @@ Panel {
 
           // 5. Footer Quick Actions
           Rectangle {
+            visible: root.activeTab === 0
             width: parent.width
             implicitHeight: footerRow.implicitHeight + Style.space(12)
             color: root.cardBg
@@ -1394,6 +1463,7 @@ Panel {
             }
           }
         }
+      }
       }
     }
   }
