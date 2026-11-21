@@ -166,5 +166,5 @@ bin/omascale-ng wifi enabled false
 
 ## License
 
-MIT License. Copyright (c) 2026 7ANG0N1N3.
+MIT License. Copyright (c) 2026 7ANG0N1N3.<br>
 MIT License. Copyright (c) 2026 Carl Kaufman.
