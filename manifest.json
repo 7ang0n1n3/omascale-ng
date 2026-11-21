@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "omascale-ng",
+  "name": "omascale-ng",
+  "version": "1.0.0",
+  "author": "7ANG0N1N3",
+  "license": "MIT",
+  "description": "Tailscale management and network telemetry bar widget for Omarchy. Switch exit nodes, copy peer IPv4 addresses, ping latency, and monitor tailnet state.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "omascale-ng",
+    "description": "Tailscale exit node router, peer telemetry, and latency monitor.",
+    "category": "Network",
+    "aliases": ["tailscale", "vpn", "omascale-ng", "tailnet"],
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "refreshIntervalSec": 10,
+      "showIpOnBar": false
+    },
+    "schema": [
+      {
+        "key": "refreshIntervalSec",
+        "type": "integer",
+        "label": "State Refresh Interval (seconds)",
+        "min": 5,
+        "max": 300,
+        "defaultValue": 10,
+        "description": "How often the background status poller refreshes Tailscale state."
+      },
+      {
+        "key": "showIpOnBar",
+        "type": "boolean",
+        "label": "Show Local IPv4 on Top Bar",
+        "defaultValue": false,
+        "description": "Display this machine's Tailscale IPv4 directly on the status bar."
+      }
+    ]
+  }
+}
